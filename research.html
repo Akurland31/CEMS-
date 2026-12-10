@@ -111,7 +111,7 @@
             </p>
         </section>
 
-                <!-- Section 4: Written Essay -->
+                <!-- Section 4: Written Essay (Embedded Scrollable PDF Card) -->
         <section id="essay" class="content-card research-section">
             <span class="section-tag">Phase 04</span>
             <h2>Written Essay</h2>
@@ -119,21 +119,26 @@
                 Our formal research paper synthesizing the problem background, statistical justification, and engineering opportunity behind Beam Box.
             </p>
 
-            <div style="background-color: #18181b; border: 1px solid #27272a; border-top: 3px solid #dc2626; border-radius: 8px; padding: 1.25rem; margin-top: 1.5rem;">
-                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; padding-bottom: 0.75rem; border-bottom: 1px solid #27272a;">
+            <div class="pdf-card">
+                <div class="pdf-card-header">
                     <div>
-                        <h3 style="color: #ffffff; font-size: 1.15rem; margin: 0;">The Need for Automated Officiating Precision in High School Athletics</h3>
-                        <span style="font-size: 0.82rem; color: #a1a1aa;">By ACED &bull; Scroll inside the window to read all pages</span>
+                        <h3>The Need for Automated Officiating Precision in High School Athletics</h3>
+                        <span class="pdf-subtitle">By ACED &bull; Scroll inside the window to read all pages</span>
                     </div>
-                    <a href="docs/Essay.pdf" target="_blank" style="background-color: #dc2626; color: #ffffff; text-decoration: none; font-size: 0.8rem; font-weight: 700; text-transform: uppercase; padding: 0.5rem 0.9rem; border-radius: 4px;">Open Fullscreen &nearr;</a>
+                    <a href="docs/Essay.pdf" target="_blank" class="pdf-open-btn">Open Fullscreen &nearr;</a>
                 </div>
 
-                <iframe 
+                <!-- THE EMBED GOES RIGHT HERE -->
+                <embed 
                     src="docs/Essay.pdf" 
-                    width="100%" 
-                    height="600" 
-                    style="border: 1px solid #27272a; border-radius: 6px; background-color: #09090b; display: block;"
-                    title="Beam Box Written Essay PDF">
-                </iframe>
+                    type="application/pdf"
+                    class="pdf-viewer">
             </div>
         </section>
+    </main>
+
+    <footer>
+        <p>&copy; 2026 ACED | CEMS Team R Beam Box EDD Project</p>
+    </footer>
+</body>
+</html>
