@@ -210,6 +210,18 @@ main {
     border-top: 4px solid #dc2626;
 }
 
+.intro-logo {
+    width: 110px;
+    height: 110px;
+    border-radius: 50%;
+    object-fit: cover;
+    background-color: #ffffff;
+    border: 3px solid #dc2626;
+    box-shadow: 0 0 20px rgba(220, 38, 38, 0.55);
+    margin: 0 auto 1.25rem auto;
+    display: block;
+}
+
 .company-intro h2 {
     font-size: 2rem;
     color: #ffffff;
@@ -237,24 +249,31 @@ main {
     font-size: 1.05rem;
 }
 
-/* Team Grid Layout */
+/* Team Grid Layout (3 on top, 2 centered below) */
 .team-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: flex-start;
     gap: 1.5rem;
 }
 
 .team-card {
+    flex: 0 1 calc(33.333% - 1rem);
+    min-width: 270px;
     background-color: #121215;
-    padding: 2rem 1.5rem;
+    padding: 2.25rem 1.75rem;
     border-radius: 8px;
     border: 1px solid #27272a;
     box-shadow: 0 8px 20px rgba(0, 0, 0, 0.5);
     text-align: center;
+    cursor: pointer;
+    user-select: none;
     transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
 }
 
-.team-card:hover {
+.team-card:hover,
+.team-card.open {
     transform: translateY(-4px);
     border-color: #dc2626;
     box-shadow: 0 8px 25px rgba(220, 38, 38, 0.25);
@@ -277,9 +296,9 @@ main {
 }
 
 .team-card h3 {
-    font-size: 1.3rem;
+    font-size: 1.35rem;
     color: #ffffff;
-    margin-bottom: 0.25rem;
+    margin-bottom: 0.35rem;
     letter-spacing: 0.5px;
 }
 
@@ -289,12 +308,62 @@ main {
     text-transform: uppercase;
     font-size: 0.85rem;
     letter-spacing: 0.8px;
-    margin-bottom: 0.75rem;
+    margin-bottom: 0.85rem;
+}
+
+.bio-toggle-hint {
+    display: inline-block;
+    font-size: 0.78rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    color: #71717a;
+    transition: color 0.2s ease;
+}
+
+.team-card:hover .bio-toggle-hint,
+.team-card.open .bio-toggle-hint {
+    color: #ef4444;
 }
 
 .team-card .bio {
+    display: none;
     font-size: 0.95rem;
-    color: #a1a1aa;
+    color: #d4d4d8;
+    margin-top: 1rem;
+    padding-top: 1rem;
+    border-top: 1px solid #27272a;
+    text-align: left;
+    line-height: 1.65;
+}
+
+.team-card.open .bio {
+    display: block;
+    animation: fadeInBio 0.25s ease;
+}
+
+@keyframes fadeInBio {
+    from {
+        opacity: 0;
+        transform: translateY(-4px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Responsive fallback for smaller screens */
+@media (max-width: 900px) {
+    .team-card {
+        flex: 0 1 calc(50% - 0.75rem);
+    }
+}
+
+@media (max-width: 600px) {
+    .team-card {
+        flex: 1 1 100%;
+    }
 }
 
 /* Footer */
