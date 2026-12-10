@@ -3,28 +3,41 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>My Website</title>
-    <link rel="stylesheet" href="style.css">
+    <title>CEMS Team R EDD Project - Beam Box</title>
+    <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-    <header>
-        <h1>Welcome to My Website</h1>
-        <p>Built from scratch in VS Code.</p>
+    <!-- Top Navigation Bar -->
+    <nav class="navbar">
+        <div class="nav-brand">CEMS Team R EDD Project</div>
+        <ul class="nav-links">
+            <li><a href="index.html" class="active">Home</a></li>
+            <li><a href="team.html">Meet the Team</a></li>
+        </ul>
+    </nav>
+
+    <!-- Hero Section -->
+    <header class="hero">
+        <p class="subtitle">CEMS Team R EDD Project</p>
+        <h1>Beam Box</h1>
+        <p class="tagline">Engineering Design &amp; Development</p>
+        <a href="#problem-statement" class="scroll-btn">Read Problem Statement</a>
     </header>
 
+    <!-- Main Content -->
     <main>
-        <section class="card">
-            <h2>About This Project</h2>
-            <p>This is a clean, responsive starter template ready for your content.</p>
-            <button id="action-btn">Click Me</button>
-            <p id="message"></p>
+        <section id="problem-statement" class="content-card">
+            <h2>Problem Statement</h2>
+            <p>
+                [Paste your team's problem statement here. Explain the core issue your project addresses, who is affected by it, and why Beam Box is the right solution.]
+            </p>
         </section>
     </main>
 
     <footer>
-        <p>&copy; 2026 My Website</p>
+        <p>&copy; 2026 CEMS Team R | Beam Box EDD Project</p>
     </footer>
 
-    <script src="script.js"></script>
+    <script src="js/script.js"></script>
 </body>
 </html>
