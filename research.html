@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Research - ACED | Beam Box</title>
+    <link rel="stylesheet" href="css/style.css?v=2">
+    <style>
+        /* Quick-jump navigation pills for Research sections */
+        .section-nav {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 0.75rem;
+            margin-bottom: 2.5rem;
+        }
+
+        .section-nav a {
+            background-color: #121215;
+            color: #d4d4d8;
+            text-decoration: none;
+            font-size: 0.85rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            padding: 0.6rem 1.15rem;
+            border-radius: 4px;
+            border: 1px solid #27272a;
+            transition: all 0.2s ease;
+        }
+
+        .section-nav a:hover {
+            color: #ffffff;
+            border-color: #dc2626;
+            background-color: rgba(220, 38, 38, 0.15);
+        }
+
+        /* Spacing between research sections */
+        .research-section {
+            margin-bottom: 2.5rem;
+            scroll-margin-top: 90px;
+        }
+
+        .section-tag {
+            display: inline-block;
+            font-size: 0.75rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            color: #ef4444;
+            margin-bottom: 0.35rem;
+        }
+
+        /* Grid for Brainstorms & Source Documents */
+        .doc-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 1.25rem;
+            margin-top: 1.5rem;
+        }
+
+        .doc-item {
+            background-color: #18181b;
+            border: 1px solid #27272a;
+            border-radius: 6px;
+            padding: 1.25rem;
+            transition: border-color 0.2s ease, transform 0.2s ease;
+        }
+
+        .doc-item:hover {
+            border-color: #dc2626;
+            transform: translateY(-2px);
+        }
+
+        .doc-item h3 {
+            color: #ffffff;
+            font-size: 1.1rem;
+            margin-bottom: 0.4rem;
+        }
+
+        .doc-item p {
+            color: #a1a1aa;
+            font-size: 0.95rem;
+            margin-bottom: 0.85rem;
+        }
+
+        .doc-link {
+            display: inline-block;
+            color: #ef4444;
+            font-weight: 700;
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+            text-decoration: none;
+        }
+
+        .doc-link:hover {
+            color: #ffffff;
+            text-decoration: underline;
+        }
+
+        /* Survey Highlight Stats Row */
+        .survey-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 1rem;
+            margin: 1.5rem 0;
+        }
+
+        .stat-box {
+            background-color: #18181b;
+            border: 1px solid #27272a;
+            border-top: 3px solid #dc2626;
+            border-radius: 6px;
+            padding: 1.25rem;
+            text-align: center;
+        }
+
+        .stat-number {
+            display: block;
+            font-size: 2rem;
+            font-weight: 900;
+            color: #ef4444;
+            line-height: 1.2;
+            margin-bottom: 0.25rem;
+        }
+
+        .stat-label {
+            font-size: 0.85rem;
+            color: #d4d4d8;
+        }
+
+        /* Embedded PDF Viewer Card (Written Essay) */
+        .pdf-card {
+            background-color: #18181b;
+            border: 1px solid #27272a;
+            border-top: 3px solid #dc2626;
+            border-radius: 8px;
+            padding: 1.25rem;
+            margin-top: 1.5rem;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.45);
+        }
+
+        .pdf-card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 0.75rem;
+            margin-bottom: 1rem;
+            padding-bottom: 0.75rem;
+            border-bottom: 1px solid #27272a;
+        }
+
+        .pdf-card-header h3 {
+            color: #ffffff;
+            font-size: 1.15rem;
+            margin: 0;
+        }
+
+        .pdf-subtitle {
+            font-size: 0.82rem;
+            color: #a1a1aa;
+        }
+
+        .pdf-open-btn {
+            background-color: #dc2626;
+            color: #ffffff;
+            text-decoration: none;
+            font-size: 0.8rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+            padding: 0.5rem 0.9rem;
+            border-radius: 4px;
+            transition: background-color 0.2s ease;
+        }
+
+        .pdf-open-btn:hover {
+            background-color: #ef4444;
+        }
+
+        .pdf-viewer {
+            width: 100%;
+            height: 600px;
+            border: 1px solid #27272a;
+            border-radius: 6px;
+            background-color: #09090b;
+        }
+    </style>
+</head>
+<body>
+    <!-- Top Navigation Bar -->
+    <nav class="navbar">
+        <a href="index.html" class="nav-brand">
+            <img src="images/logo.png" alt="ACED Logo" class="nav-logo" width="40" height="40">
+            <span>CEMS Team R EDD Project</span>
+        </a>
+        <ul class="nav-links">
+            <li><a href="index.html">Home</a></li>
+            <li><a href="research.html" class="active">Research</a></li>
+            <li><a href="team.html">Meet the Team</a></li>
+        </ul>
+    </nav>
+
+    <!-- Page Header -->
+    <header class="page-header">
+        <h1>Research &amp; Discovery</h1>
+        <p>Background evidence, market validation, and early ideation for Beam Box</p>
+    </header>
+
+    <!-- Main Content -->
+    <main>
+        <!-- Quick Jump Links -->
+        <div class="section-nav">
+            <a href="#brainstorms">1. Brainstorms</a>
+            <a href="#sources">2. Source Documents</a>
+            <a href="#survey">3. Marketplace Survey Analysis</a>
+            <a href="#essay">4. Written Essay</a>
+        </div>
+
+        <!-- Section 1: Brainstorms -->
+        <section id="brainstorms" class="content-card research-section">
+            <span class="section-tag">Phase 01</span>
+            <h2>Brainstorms</h2>
+            <p>
+                Our initial ideation sessions focused on identifying high-impact problems in athletics and narrowing down practical engineering solutions before selecting Beam Box.
+            </p>
+            <div class="doc-grid">
+                <div class="doc-item">
+                    <h3>Problem Brainstorming Web</h3>
+                    <p>Early topic exploration covering officiating accuracy, athlete safety, and timing systems.</p>
+                    <a href="#" class="doc-link">View Brainstorm Notes &rarr;</a>
+                </div>
+                <div class="doc-item">
+                    <h3>Concept Sketches &amp; Decision Matrix</h3>
+                    <p>Comparison of sensor, camera, and beam-break mechanisms evaluated against cost and portability.</p>
+                    <a href="#" class="doc-link">View Decision Matrix &rarr;</a>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 2: Source Documents -->
+        <section id="sources" class="content-card research-section">
+            <span class="section-tag">Phase 02</span>
+            <h2>Source Documents</h2>
+            <p>
+                Peer-reviewed studies, sports officiating reports, and existing patent/product benchmarks used to validate the need for Beam Box.
+            </p>
+            <div class="doc-grid">
+                <div class="doc-item">
+                    <h3>High School Officiating Accuracy Data</h3>
+                    <p>Survey findings documenting the 14%+ missed-call rate in high school athletics and its impact on athletes.</p>
+                    <a href="#" class="doc-link">Open Source Document &rarr;</a>
+                </div>
+                <div class="doc-item">
+                    <h3>Existing Technology &amp; Patent Search</h3>
+                    <p>Analysis of current commercial timing gates, VAR systems, and why they are cost-prohibitive for high schools.</p>
+                    <a href="#" class="doc-link">Open Patent &amp; Tech Log &rarr;</a>
+                </div>
+                <div class="doc-item">
+                    <h3>Annotated Bibliography</h3>
+                    <p>Full citations and
+
