@@ -490,5 +490,56 @@ footer {
 .pdf-card {
     background-color: #18181b;
     border: 1px solid #27272a;
-    border-top: 3px solid #dc2;
+    border-top: 3px solid #dc2626;
+    border-radius: 8px;
+    padding: 1.25rem;
+    margin-top: 1.5rem;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.45);
+}
+
+.pdf-card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-bottom: 1rem;
+    padding-bottom: 0.75rem;
+    border-bottom: 1px solid #27272a;
+}
+
+.pdf-card-header h3 {
+    color: #ffffff;
+    font-size: 1.15rem;
+    margin: 0;
+}
+
+.pdf-subtitle {
+    font-size: 0.82rem;
+    color: #a1a1aa;
+}
+
+.pdf-open-btn {
+    background-color: #dc2626;
+    color: #ffffff;
+    text-decoration: none;
+    font-size: 0.8rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    padding: 0.5rem 0.9rem;
+    border-radius: 4px;
+    transition: background-color 0.2s ease;
+}
+
+.pdf-open-btn:hover {
+    background-color: #ef4444;
+}
+
+.pdf-viewer {
+    width: 100%;
+    height: 600px;
+    border: 1px solid #27272a;
+    border-radius: 6px;
+    background-color: #09090b;
 }
