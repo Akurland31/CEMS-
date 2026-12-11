@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Meet the Team - ACED | Beam Box</title>
-    <link rel="stylesheet" href="css/style.css?v=2">
+    <link rel="stylesheet" href="css/style.css?v=3">
     <style>
         /* Force wider container so 3 cards fit comfortably on top */
         main {
@@ -52,7 +52,7 @@
         }
 
         .team-card:hover,
-        .team-card.is-open {
+        .team-card.open {
             transform: translateY(-4px);
             border-color: #dc2626;
             box-shadow: 0 8px 25px rgba(220, 38, 38, 0.25);
@@ -70,7 +70,7 @@
         }
 
         .team-card:hover .bio-toggle-hint,
-        .team-card.is-open .bio-toggle-hint {
+        .team-card.open .bio-toggle-hint {
             color: #ef4444;
         }
 
@@ -83,10 +83,6 @@
             border-top: 1px solid #27272a;
             text-align: left;
             line-height: 1.65;
-        }
-
-        .team-card.is-open .bio {
-            display: block;
         }
 
         /* Responsive fallback for tablets and phones */
@@ -106,8 +102,7 @@
     </style>
 </head>
 <body>
-    <!-- Top Navigation Bar -->
-   <div id="navbar-placeholder"></div>
+    <div id="navbar-placeholder"></div>
 
     <!-- Page Header -->
     <header class="page-header">
@@ -131,7 +126,7 @@
 
         <!-- Team Grid (3 on top, 2 centered below) -->
         <section class="team-grid">
-            <div class="team-card" onclick="toggleBio(this)">
+            <div class="team-card">
                 <div class="avatar">A</div>
                 <h3>Alayna</h3>
                 <p class="role">Cross Country, Track and Field, Nordic Skiing, Volleyball</p>
@@ -139,7 +134,7 @@
                 <p class="bio">Add a short bio about Alayna's focus, skills, and contributions to Beam Box.</p>
             </div>
 
-            <div class="team-card" onclick="toggleBio(this)">
+            <div class="team-card">
                 <div class="avatar">C</div>
                 <h3>Camryn</h3>
                 <p class="role">Dance</p>
@@ -147,7 +142,7 @@
                 <p class="bio">Add a short bio about Camryn's focus, skills, and contributions to Beam Box.</p>
             </div>
 
-            <div class="team-card" onclick="toggleBio(this)">
+            <div class="team-card">
                 <div class="avatar">E</div>
                 <h3>Elyse</h3>
                 <p class="role">Track and Field, Flag Football, Basketball</p>
@@ -155,7 +150,7 @@
                 <p class="bio">Add a short bio about Elyse's focus, skills, and contributions to Beam Box.</p>
             </div>
 
-            <div class="team-card" onclick="toggleBio(this)">
+            <div class="team-card">
                 <div class="avatar">D</div>
                 <h3>Drew</h3>
                 <p class="role">Track and Field, Football</p>
@@ -163,7 +158,7 @@
                 <p class="bio">Add a short bio about Drew's focus, skills, and contributions to Beam Box.</p>
             </div>
 
-            <div class="team-card" onclick="toggleBio(this)">
+            <div class="team-card">
                 <div class="avatar">D</div>
                 <h3>Demi</h3>
                 <p class="role">Track and Field, Football, Basketball</p>
@@ -177,17 +172,7 @@
         <p>&copy; 2026 ACED | CEMS Team R Beam Box EDD Project</p>
     </footer>
 
-    <script>
-        function toggleBio(card) {
-            card.classList.toggle("is-open");
-            const hint = card.querySelector(".bio-toggle-hint");
-            if (hint) {
-                hint.textContent = card.classList.contains("is-open")
-                    ? "Click to hide bio −"
-                    : "Click to view bio +";
-            }
-        }
-    </script>
+    <script src="js/script.js?v=3"></script>
 </body>
 </html>
 
