@@ -3,60 +3,64 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>3D Models - ACED | Beam Box</title>
+    <title>3D Models &amp; Prototype - ACED | Beam Box</title>
     <link rel="stylesheet" href="css/style.css?v=3">
-    <link rel="stylesheet" href="css/models.css?v=1">
+    <link rel="stylesheet" href="css/models.css?v=2">
 </head>
 <body>
     <div id="navbar-placeholder"></div>
 
     <header class="page-header">
-        <h1>3D CAD Models</h1>
-        <p>Sensor wall plate, shade hood geometry, and exported mesh files for Beam Box</p>
+        <h1>3D Models &amp; Prototype</h1>
+        <p>Interactive emitter &amp; receiver chassis cubes and cardboard prototype gallery</p>
     </header>
 
     <main>
-        <section id="models" class="content-card">
-            <h2>CAD Models &amp; Geometry</h2>
-            <p>
-                Reference dimensions and exported 3D geometry used for modeling the Beam Box sensor wall, shade hood, and assembly parts.
-            </p>
-
-            <div class="model-specs">
-                <div class="spec-box">
-                    <span class="spec-value">20&times;10&times;8mm</span>
-                    <span class="spec-label">Sensor Housing Dimensions</span>
-                </div>
-                <div class="spec-box">
-                    <span class="spec-value">5mm / 6mm</span>
-                    <span class="spec-label">Opening / Inner Shade Diameter</span>
-                </div>
-                <div class="spec-box">
-                    <span class="spec-value">10mm</span>
-                    <span class="spec-label">Outer Shade Diameter &amp; Extrusion</span>
-                </div>
-                <div class="spec-box">
-                    <span class="spec-value">OBJ / MTL</span>
-                    <span class="spec-label">Exported Mesh Formats</span>
+        <!-- Interactive Cubes Section (No Cube Descriptions) -->
+        <section id="interactive-cubes" class="content-card models-section">
+            <div class="models-toolbar">
+                <h2>Interactive Chassis Cubes</h2>
+                <div class="viewer-controls">
+                    <button type="button" class="ctrl-btn is-active" data-cube="emitter">Emitter Cube</button>
+                    <button type="button" class="ctrl-btn" data-cube="receiver">Receiver Cube</button>
+                    <button type="button" class="ctrl-btn" id="toggle-wireframe">Wireframe</button>
+                    <button type="button" class="ctrl-btn" id="reset-view">Reset View</button>
                 </div>
             </div>
 
-            <div class="model-grid">
-                <article class="model-card">
-                    <h3>Cube 1 Mesh &amp; Material</h3>
-                    <p>
-                        WaveFront geometry (<code>.obj</code>) and satin steel material (<code>.mtl</code>) featuring grouped components (<code>Body1</code>, <code>Body1:1</code>&ndash;<code>Body1:5</code>, and <code>Body2</code>).
-                    </p>
-                    <a href="Models/Cube%201.obj" class="model-link" download>Download Cube 1 (.OBJ) &rarr;</a>
-                </article>
+            <div class="dual-viewer-grid">
+                <div class="cube-stage-card is-selected" data-stage="emitter">
+                    <div class="cube-stage-label">Cube 01 &bull; Emitter</div>
+                    <div id="viewer-emitter" class="three-canvas-wrap" aria-label="Interactive Emitter Cube"></div>
+                    <span class="drag-hint">Drag to rotate &bull; Scroll to zoom</span>
+                </div>
 
-                <article class="model-card">
-                    <h3>Wall Plate &amp; Shade Hood</h3>
-                    <p>
-                        Mounting wall with sensor opening, 6mm inner / 10mm outer shade ring profile, and 10mm forward extrusion.
-                    </p>
-                    <span class="model-tag">CAD Reference Model</span>
-                </article>
+                <div class="cube-stage-card" data-stage="receiver">
+                    <div class="cube-stage-label">Cube 02 &bull; Receiver</div>
+                    <div id="viewer-receiver" class="three-canvas-wrap" aria-label="Interactive Receiver Cube"></div>
+                    <span class="drag-hint">Drag to rotate &bull; Scroll to zoom</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- Cardboard Prototype Gallery Section -->
+        <section id="cardboard-gallery" class="content-card models-section">
+            <h2>Cardboard Prototype Gallery</h2>
+            <div class="prototype-gallery">
+                <figure class="gallery-item">
+                    <img src="images/cardboard-1.jpg" alt="Cardboard prototype front view" onerror="this.classList.add('img-missing')">
+                    <figcaption>Front View</figcaption>
+                </figure>
+
+                <figure class="gallery-item">
+                    <img src="images/cardboard-2.jpg" alt="Cardboard prototype side angle" onerror="this.classList.add('img-missing')">
+                    <figcaption>Side Angle</figcaption>
+                </figure>
+
+                <figure class="gallery-item">
+                    <img src="images/cardboard-3.jpg" alt="Cardboard prototype alignment setup" onerror="this.classList.add('img-missing')">
+                    <figcaption>Alignment Setup</figcaption>
+                </figure>
             </div>
         </section>
     </main>
@@ -65,6 +69,8 @@
         <p>&copy; 2026 ACED | CEMS Team R Beam Box EDD Project</p>
     </footer>
 
+    <script src="https://unpkg.com/three@0.160.0/build/three.min.js"></script>
     <script src="js/script.js?v=3"></script>
+    <script src="js/models-viewer.js?v=1"></script>
 </body>
 </html>

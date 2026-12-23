@@ -1,82 +1,149 @@
 /* =========================================
-   3D MODELS PAGE STYLES
+   3D MODELS & PROTOTYPE GALLERY STYLES
    ========================================= */
 
-.model-specs {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
-    gap: 1.25rem;
-    margin-top: 1.75rem;
+.models-section {
+    margin-bottom: 2.5rem;
 }
 
-.spec-box {
+.models-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+}
+
+.models-toolbar h2 {
+    margin-bottom: 0;
+}
+
+.viewer-controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+}
+
+.ctrl-btn {
     background-color: #18181b;
+    color: #f4f4f5;
+    border: 1px solid #3f3f46;
+    border-radius: 4px;
+    padding: 0.5rem 0.9rem;
+    font-size: 0.85rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.ctrl-btn:hover {
+    border-color: #ef4444;
+    color: #ffffff;
+}
+
+.ctrl-btn.is-active {
+    background-color: #dc2626;
+    border-color: #ef4444;
+    color: #ffffff;
+    box-shadow: 0 0 12px rgba(220, 38, 38, 0.5);
+}
+
+.dual-viewer-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.5rem;
+}
+
+.cube-stage-card {
+    background-color: #09090b;
     border: 1px solid #27272a;
+    border-radius: 8px;
+    padding: 0.85rem;
+    position: relative;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.cube-stage-card.is-selected {
+    border-color: #dc2626;
+    box-shadow: 0 0 18px rgba(220, 38, 38, 0.25);
+}
+
+.cube-stage-label {
+    font-size: 0.8rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    color: #ef4444;
+    margin-bottom: 0.5rem;
+}
+
+.three-canvas-wrap {
+    width: 100%;
+    height: 320px;
     border-radius: 6px;
-    padding: 1.25rem;
+    overflow: hidden;
+    background: radial-gradient(circle at top, #1f1214 0%, #09090b 75%);
+    cursor: grab;
+    touch-action: none;
+}
+
+.three-canvas-wrap:active {
+    cursor: grabbing;
+}
+
+.drag-hint {
+    display: block;
+    margin-top: 0.55rem;
+    font-size: 0.75rem;
+    color: #71717a;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
     text-align: center;
 }
 
-.spec-value {
-    display: block;
-    font-size: 1.5rem;
-    font-weight: 800;
-    color: #ef4444;
-    margin-bottom: 0.35rem;
-}
-
-.spec-label {
-    font-size: 0.85rem;
-    color: #a1a1aa;
-    text-transform: uppercase;
-    letter-spacing: 0.6px;
-}
-
-.model-grid {
+/* Cardboard Prototype Gallery */
+.prototype-gallery {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 1.5rem;
-    margin-top: 1.75rem;
+    margin-top: 1.25rem;
 }
 
-.model-card {
+.gallery-item {
     background-color: #18181b;
     border: 1px solid #27272a;
-    border-top: 3px solid #dc2626;
     border-radius: 6px;
-    padding: 1.5rem;
+    overflow: hidden;
 }
 
-.model-card h3 {
-    color: #ffffff;
-    font-size: 1.15rem;
-    text-transform: uppercase;
-    letter-spacing: 0.6px;
-    margin-bottom: 0.65rem;
+.gallery-item img {
+    width: 100%;
+    height: 230px;
+    object-fit: cover;
+    display: block;
+    background-color: #09090b;
 }
 
-.model-card p {
-    font-size: 0.98rem;
-    color: #d4d4d8;
-    margin-bottom: 1rem;
+.gallery-item img.img-missing {
+    opacity: 0.25;
 }
 
-.model-link {
-    display: inline-block;
-    color: #ef4444;
-    font-weight: 700;
-    text-decoration: none;
-}
-
-.model-link:hover {
-    color: #ffffff;
-}
-
-.model-tag {
-    display: inline-block;
-    font-size: 0.8rem;
+.gallery-item figcaption {
+    padding: 0.75rem 1rem;
+    font-size: 0.88rem;
     font-weight: 700;
     text-transform: uppercase;
     letter-spacing: 0.6px;
-    color: #a1a1aa;
+    color: #e4e4e7;
+    border-top: 1px solid #27272a;
+}
+
+@media (max-width: 820px) {
+    .dual-viewer-grid,
+    .prototype-gallery {
+        grid-template-columns: 1fr;
+    }
 }

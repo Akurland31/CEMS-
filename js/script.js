@@ -1,6 +1,5 @@
 console.log("Beam Box website loaded successfully.");
 
-// 1. Shared Navbar Component
 const navbarHTML = `
     <nav class="navbar">
         <a href="index.html" class="nav-brand">
@@ -30,7 +29,6 @@ if (navbarPlaceholder) {
     });
 }
 
-// 2. Team Card Bio Toggle (for team.html)
 const teamCards = document.querySelectorAll(".team-card");
 
 teamCards.forEach(function (card) {
