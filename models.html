@@ -5,39 +5,41 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>3D Models &amp; Prototype - ACED | Beam Box</title>
     <link rel="stylesheet" href="css/style.css?v=3">
-    <link rel="stylesheet" href="css/models.css?v=2">
+    <link rel="stylesheet" href="css/models.css?v=3">
 </head>
 <body>
     <div id="navbar-placeholder"></div>
 
     <header class="page-header">
         <h1>3D Models &amp; Prototype</h1>
-        <p>Interactive emitter &amp; receiver chassis cubes and cardboard prototype gallery</p>
+        <p>Interactive WaveFront OBJ/MTL 3D cubes and cardboard prototype gallery</p>
     </header>
 
     <main>
-        <!-- Interactive Cubes Section (No Cube Descriptions) -->
+        <!-- Interactive Cubes Section -->
         <section id="interactive-cubes" class="content-card models-section">
             <div class="models-toolbar">
-                <h2>Interactive Chassis Cubes</h2>
+                <h2>Interactive 3D Cubes</h2>
                 <div class="viewer-controls">
-                    <button type="button" class="ctrl-btn is-active" data-cube="emitter">Emitter Cube</button>
-                    <button type="button" class="ctrl-btn" data-cube="receiver">Receiver Cube</button>
+                    <button type="button" class="ctrl-btn is-active" data-cube="cube1">Cube 1</button>
+                    <button type="button" class="ctrl-btn" data-cube="cube2">Cube 2</button>
                     <button type="button" class="ctrl-btn" id="toggle-wireframe">Wireframe</button>
                     <button type="button" class="ctrl-btn" id="reset-view">Reset View</button>
                 </div>
             </div>
 
             <div class="dual-viewer-grid">
-                <div class="cube-stage-card is-selected" data-stage="emitter">
-                    <div class="cube-stage-label">Cube 01 &bull; Emitter</div>
-                    <div id="viewer-emitter" class="three-canvas-wrap" aria-label="Interactive Emitter Cube"></div>
+                <div class="cube-stage-card is-selected" data-stage="cube1">
+                    <div class="cube-stage-label">Cube 1 &bull; OBJ / MTL Mesh</div>
+                    <div id="viewer-cube1" class="three-canvas-wrap" aria-label="Interactive Cube 1 3D Viewer"></div>
+                    <div id="status-cube1" class="viewer-status">Loading models/Cube 1.obj...</div>
                     <span class="drag-hint">Drag to rotate &bull; Scroll to zoom</span>
                 </div>
 
-                <div class="cube-stage-card" data-stage="receiver">
-                    <div class="cube-stage-label">Cube 02 &bull; Receiver</div>
-                    <div id="viewer-receiver" class="three-canvas-wrap" aria-label="Interactive Receiver Cube"></div>
+                <div class="cube-stage-card" data-stage="cube2">
+                    <div class="cube-stage-label">Cube 2 &bull; OBJ / MTL Mesh</div>
+                    <div id="viewer-cube2" class="three-canvas-wrap" aria-label="Interactive Cube 2 3D Viewer"></div>
+                    <div id="status-cube2" class="viewer-status">Loading models/Cube 1.obj...</div>
                     <span class="drag-hint">Drag to rotate &bull; Scroll to zoom</span>
                 </div>
             </div>
@@ -48,18 +50,38 @@
             <h2>Cardboard Prototype Gallery</h2>
             <div class="prototype-gallery">
                 <figure class="gallery-item">
-                    <img src="images/cardboard-1.jpg" alt="Cardboard prototype front view" onerror="this.classList.add('img-missing')">
-                    <figcaption>Front View</figcaption>
+                    <img src="images/Models/overview.png" alt="Overview" onerror="this.classList.add('img-missing')">
+                    <figcaption>overview</figcaption>
                 </figure>
 
                 <figure class="gallery-item">
-                    <img src="images/cardboard-2.jpg" alt="Cardboard prototype side angle" onerror="this.classList.add('img-missing')">
-                    <figcaption>Side Angle</figcaption>
+                    <img src="images/Models/frontview.png" alt="Front View" onerror="this.classList.add('img-missing')">
+                    <figcaption>frontview</figcaption>
                 </figure>
 
                 <figure class="gallery-item">
-                    <img src="images/cardboard-3.jpg" alt="Cardboard prototype alignment setup" onerror="this.classList.add('img-missing')">
-                    <figcaption>Alignment Setup</figcaption>
+                    <img src="images/Models/sideviewt.png" alt="Side View T" onerror="this.classList.add('img-missing')">
+                    <figcaption>sideviewt</figcaption>
+                </figure>
+
+                <figure class="gallery-item">
+                    <img src="images/Models/sideviewr.png" alt="Side View R" onerror="this.classList.add('img-missing')">
+                    <figcaption>sideviewr</figcaption>
+                </figure>
+
+                <figure class="gallery-item">
+                    <img src="images/Models/topview.png" alt="Top View" onerror="this.classList.add('img-missing')">
+                    <figcaption>topview</figcaption>
+                </figure>
+
+                <figure class="gallery-item">
+                    <img src="images/Models/internalview.png" alt="Internal View" onerror="this.classList.add('img-missing')">
+                    <figcaption>internalview</figcaption>
+                </figure>
+
+                <figure class="gallery-item">
+                    <img src="images/Models/internalparts.png" alt="Internal Parts" onerror="this.classList.add('img-missing')">
+                    <figcaption>internalparts</figcaption>
                 </figure>
             </div>
         </section>
@@ -71,6 +93,6 @@
 
     <script src="https://unpkg.com/three@0.160.0/build/three.min.js"></script>
     <script src="js/script.js?v=3"></script>
-    <script src="js/models-viewer.js?v=1"></script>
+    <script src="js/models-viewer.js?v=2"></script>
 </body>
 </html>

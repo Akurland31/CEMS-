@@ -82,7 +82,7 @@
 
 .three-canvas-wrap {
     width: 100%;
-    height: 320px;
+    height: 340px;
     border-radius: 6px;
     overflow: hidden;
     background: radial-gradient(circle at top, #1f1214 0%, #09090b 75%);
@@ -94,9 +94,16 @@
     cursor: grabbing;
 }
 
+.viewer-status {
+    margin-top: 0.5rem;
+    font-size: 0.78rem;
+    color: #a1a1aa;
+    text-align: center;
+}
+
 .drag-hint {
     display: block;
-    margin-top: 0.55rem;
+    margin-top: 0.35rem;
     font-size: 0.75rem;
     color: #71717a;
     text-transform: uppercase;
@@ -128,15 +135,15 @@
 }
 
 .gallery-item img.img-missing {
-    opacity: 0.25;
+    opacity: 0.2;
 }
 
 .gallery-item figcaption {
     padding: 0.75rem 1rem;
     font-size: 0.88rem;
     font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.6px;
+    text-transform: lowercase;
+    letter-spacing: 0.4px;
     color: #e4e4e7;
     border-top: 1px solid #27272a;
 }

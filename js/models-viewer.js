@@ -1,14 +1,194 @@
 (function () {
     if (typeof THREE === "undefined") return;
 
-    function createChassisCube(containerEl, accentHex, initialRotY) {
+    function parseMTL(mtlText) {
+        const materials = {};
+        let current = null;
+
+        mtlText.split(/\r?\n/).forEach(function (rawLine) {
+            const line = rawLine.trim();
+            if (!line || line.startsWith("#")) return;
+            const parts = line.split(/\s+/);
+            const key = parts[0];
+
+            if (key === "newmtl") {
+                current = parts.slice(1).join(" ");
+                materials[current] = { color: [0.627451, 0.627451, 0.627451] };
+            } else if (key === "Kd" && current && parts.length >= 4) {
+                materials[current].color = [
+                    parseFloat(parts[1]),
+                    parseFloat(parts[2]),
+                    parseFloat(parts[3])
+                ];
+            }
+        });
+
+        return materials;
+    }
+
+    function parseOBJ(objText, mtlMap) {
+        const positions = [];
+        const uvs = [];
+        const normals = [];
+        const groups = [];
+        let activeGroup = { name: "default", material: "Steel_-_Satin", faces: [] };
+
+        function flushGroup() {
+            if (activeGroup.faces.length > 0) {
+                groups.push(activeGroup);
+            }
+        }
+
+        objText.split(/\r?\n/).forEach(function (rawLine) {
+            const line = rawLine.trim();
+            if (!line || line.startsWith("#") || line.startsWith("mtllib")) return;
+            const parts = line.split(/\s+/);
+            const token = parts[0];
+
+            if (token === "v" && parts.length >= 4) {
+                positions.push([parseFloat(parts[1]), parseFloat(parts[2]), parseFloat(parts[3])]);
+            } else if (token === "vt" && parts.length >= 3) {
+                uvs.push([parseFloat(parts[1]), parseFloat(parts[2])]);
+            } else if (token === "vn" && parts.length >= 4) {
+                normals.push([parseFloat(parts[1]), parseFloat(parts[2]), parseFloat(parts[3])]);
+            } else if (token === "g") {
+                flushGroup();
+                activeGroup = {
+                    name: parts.slice(1).join(" ") || "group",
+                    material: activeGroup.material,
+                    faces: []
+                };
+            } else if (token === "usemtl") {
+                const nextMat = parts.slice(1).join(" ") || "Steel_-_Satin";
+                if (activeGroup.faces.length > 0) {
+                    flushGroup();
+                    activeGroup = {
+                        name: activeGroup.name,
+                        material: nextMat,
+                        faces: []
+                    };
+                } else {
+                    activeGroup.material = nextMat;
+                }
+            } else if (token === "f" && parts.length >= 4) {
+                const verts = parts.slice(1).map(function (spec) {
+                    const idx = spec.split("/");
+                    return {
+                        v: idx[0] ? parseInt(idx[0], 10) : 0,
+                        vt: idx[1] ? parseInt(idx[1], 10) : 0,
+                        vn: idx[2] ? parseInt(idx[2], 10) : 0
+                    };
+                });
+                for (let i = 1; i < verts.length - 1; i++) {
+                    activeGroup.faces.push([verts[0], verts[i], verts[i + 1]]);
+                }
+            }
+        });
+        flushGroup();
+
+        function resolveIndex(i, len) {
+            return i > 0 ? i - 1 : len + i;
+        }
+
+        const root = new THREE.Group();
+        const materialsUsed = [];
+
+        groups.forEach(function (grp, index) {
+            const triVerts = [];
+            const triNormals = [];
+            const triUVs = [];
+            let hasExplicitNormals = true;
+
+            grp.faces.forEach(function (tri) {
+                tri.forEach(function (corner) {
+                    const vi = resolveIndex(corner.v, positions.length);
+                    const p = positions[vi] || [0, 0, 0];
+                    triVerts.push(p[0], p[1], p[2]);
+
+                    if (corner.vn) {
+                        const ni = resolveIndex(corner.vn, normals.length);
+                        const n = normals[ni] || [0, 1, 0];
+                        triNormals.push(n[0], n[1], n[2]);
+                    } else {
+                        hasExplicitNormals = false;
+                    }
+
+                    if (corner.vt) {
+                        const ti = resolveIndex(corner.vt, uvs.length);
+                        const t = uvs[ti] || [0, 0];
+                        triUVs.push(t[0], t[1]);
+                    }
+                });
+            });
+
+            if (triVerts.length === 0) return;
+
+            const geo = new THREE.BufferGeometry();
+            geo.setAttribute("position", new THREE.Float32BufferAttribute(triVerts, 3));
+
+            if (hasExplicitNormals && triNormals.length === triVerts.length) {
+                geo.setAttribute("normal", new THREE.Float32BufferAttribute(triNormals, 3));
+            } else {
+                geo.computeVertexNormals();
+            }
+
+            if (triUVs.length === (triVerts.length / 3) * 2) {
+                geo.setAttribute("uv", new THREE.Float32BufferAttribute(triUVs, 2));
+            }
+
+            const mtlInfo = mtlMap[grp.material];
+            const baseRgb = mtlInfo ? mtlInfo.color : [0.627451, 0.627451, 0.627451];
+            const tintShift = ((index % 5) - 2) * 0.03;
+
+            const mat = new THREE.MeshStandardMaterial({
+                color: new THREE.Color(
+                    Math.min(1, Math.max(0, baseRgb[0] + tintShift)),
+                    Math.min(1, Math.max(0, baseRgb[1] + tintShift)),
+                    Math.min(1, Math.max(0, baseRgb[2] + tintShift))
+                ),
+                metalness: 0.72,
+                roughness: 0.32,
+                side: THREE.DoubleSide,
+                wireframe: false
+            });
+            materialsUsed.push(mat);
+
+            const mesh = new THREE.Mesh(geo, mat);
+            mesh.name = grp.name;
+            root.add(mesh);
+        });
+
+        // Normalize model size and center around origin
+        const box = new THREE.Box3().setFromObject(root);
+        const size = new THREE.Vector3();
+        const center = new THREE.Vector3();
+        box.getSize(size);
+        box.getCenter(center);
+
+        const maxDim = Math.max(size.x, size.y, size.z) || 1;
+        const scale = 2.2 / maxDim;
+
+        root.scale.setScalar(scale);
+        root.position.set(
+            -center.x * scale,
+            -center.y * scale,
+            -center.z * scale
+        );
+
+        const wrapper = new THREE.Group();
+        wrapper.add(root);
+
+        return { wrapper, materialsUsed, groupCount: groups.length };
+    }
+
+    function createViewer(containerEl, statusEl, initialRotY) {
         const scene = new THREE.Scene();
 
         const width = containerEl.clientWidth || 400;
-        const height = containerEl.clientHeight || 320;
+        const height = containerEl.clientHeight || 340;
 
-        const camera = new THREE.PerspectiveCamera(45, width / height, 0.1, 100);
-        camera.position.set(0, 1.3, 4.4);
+        const camera = new THREE.PerspectiveCamera(45, width / height, 0.05, 100);
+        camera.position.set(0, 1.4, 4.2);
 
         const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
         renderer.setSize(width, height);
@@ -16,66 +196,36 @@
         containerEl.innerHTML = "";
         containerEl.appendChild(renderer.domElement);
 
-        const ambientLight = new THREE.AmbientLight(0xffffff, 0.9);
-        scene.add(ambientLight);
+        scene.add(new THREE.AmbientLight(0xffffff, 0.85));
 
-        const keyLight = new THREE.DirectionalLight(0xffffff, 1.4);
-        keyLight.position.set(3, 5, 4);
+        const keyLight = new THREE.DirectionalLight(0xffffff, 1.5);
+        keyLight.position.set(4, 6, 5);
         scene.add(keyLight);
 
-        const rimLight = new THREE.DirectionalLight(accentHex, 1.1);
-        rimLight.position.set(-4, -2, -3);
-        scene.add(rimLight);
+        const fillLight = new THREE.DirectionalLight(0xd4d4d8, 0.8);
+        fillLight.position.set(-4, -3, -4);
+        scene.add(fillLight);
 
-        const group = new THREE.Group();
+        const pivot = new THREE.Group();
+        pivot.rotation.set(0.35, initialRotY, 0);
+        scene.add(pivot);
 
-        const shellMat = new THREE.MeshStandardMaterial({
-            color: 0x27272a,
-            metalness: 0.35,
-            roughness: 0.45,
-            wireframe: false
-        });
-
-        const hoodMat = new THREE.MeshStandardMaterial({
-            color: accentHex,
-            metalness: 0.25,
-            roughness: 0.4,
-            wireframe: false
-        });
-
-        const lensMat = new THREE.MeshStandardMaterial({
-            color: 0x09090b,
-            metalness: 0.6,
-            roughness: 0.2,
-            wireframe: false
-        });
-
-        // Main cube body
-        const boxGeo = new THREE.BoxGeometry(1.8, 1.8, 1.8);
-        const boxMesh = new THREE.Mesh(boxGeo, shellMat);
-        group.add(boxMesh);
-
-        // Front extruding shade hood
-        const hoodGeo = new THREE.CylinderGeometry(0.45, 0.45, 0.55, 28, 1, true);
-        hoodGeo.rotateX(Math.PI / 2);
-        const hoodMesh = new THREE.Mesh(hoodGeo, hoodMat);
-        hoodMesh.position.set(0, 0, 1.15);
-        group.add(hoodMesh);
-
-        // Inner optic core
-        const lensGeo = new THREE.CylinderGeometry(0.24, 0.24, 0.15, 24);
-        lensGeo.rotateX(Math.PI / 2);
-        const lensMesh = new THREE.Mesh(lensGeo, lensMat);
-        lensMesh.position.set(0, 0, 0.93);
-        group.add(lensMesh);
-
-        group.rotation.set(0.35, initialRotY, 0);
-        scene.add(group);
-
+        let modelMaterials = [];
         let isDragging = false;
         let prevX = 0;
         let prevY = 0;
         let autoRotate = true;
+
+        function setModelObject(parsed) {
+            while (pivot.children.length > 0) {
+                pivot.remove(pivot.children[0]);
+            }
+            pivot.add(parsed.wrapper);
+            modelMaterials = parsed.materialsUsed;
+            if (statusEl) {
+                statusEl.textContent = "Loaded OBJ/MTL (" + parsed.groupCount + " groups)";
+            }
+        }
 
         renderer.domElement.addEventListener("pointerdown", function (e) {
             isDragging = true;
@@ -89,8 +239,8 @@
             if (!isDragging) return;
             const dx = e.clientX - prevX;
             const dy = e.clientY - prevY;
-            group.rotation.y += dx * 0.012;
-            group.rotation.x += dy * 0.012;
+            pivot.rotation.y += dx * 0.012;
+            pivot.rotation.x += dy * 0.012;
             prevX = e.clientX;
             prevY = e.clientY;
         });
@@ -101,24 +251,24 @@
 
         renderer.domElement.addEventListener("wheel", function (e) {
             e.preventDefault();
-            camera.position.z = Math.min(8, Math.max(2.6, camera.position.z + e.deltaY * 0.003));
+            camera.position.z = Math.min(9, Math.max(2.0, camera.position.z + e.deltaY * 0.003));
         }, { passive: false });
 
         function setWireframe(enabled) {
-            [shellMat, hoodMat, lensMat].forEach(function (mat) {
+            modelMaterials.forEach(function (mat) {
                 mat.wireframe = enabled;
             });
         }
 
         function resetView() {
-            group.rotation.set(0.35, initialRotY, 0);
-            camera.position.set(0, 1.3, 4.4);
+            pivot.rotation.set(0.35, initialRotY, 0);
+            camera.position.set(0, 1.4, 4.2);
             autoRotate = true;
         }
 
         function resize() {
             const w = containerEl.clientWidth || 400;
-            const h = containerEl.clientHeight || 320;
+            const h = containerEl.clientHeight || 340;
             camera.aspect = w / h;
             camera.updateProjectionMatrix();
             renderer.setSize(w, h);
@@ -129,25 +279,49 @@
         function animate() {
             requestAnimationFrame(animate);
             if (autoRotate && !isDragging) {
-                group.rotation.y += 0.006;
+                pivot.rotation.y += 0.006;
             }
             renderer.render(scene, camera);
         }
         animate();
 
-        return { setWireframe, resetView, resize };
+        return { setModelObject, setWireframe, resetView };
     }
 
-    const emitterEl = document.getElementById("viewer-emitter");
-    const receiverEl = document.getElementById("viewer-receiver");
-    if (!emitterEl || !receiverEl) return;
+    const el1 = document.getElementById("viewer-cube1");
+    const el2 = document.getElementById("viewer-cube2");
+    if (!el1 || !el2) return;
+
+    const status1 = document.getElementById("status-cube1");
+    const status2 = document.getElementById("status-cube2");
 
     const viewers = {
-        emitter: createChassisCube(emitterEl, 0xef4444, 0.5),
-        receiver: createChassisCube(receiverEl, 0xdc2626, -0.5)
+        cube1: createViewer(el1, status1, 0.55),
+        cube2: createViewer(el2, status2, -0.55)
     };
 
-    let activeCube = "emitter";
+    Promise.all([
+        fetch("models/Cube%201.obj").then(function (r) {
+            if (!r.ok) throw new Error("OBJ not found");
+            return r.text();
+        }),
+        fetch("models/Cube%201.mtl").then(function (r) {
+            return r.ok ? r.text() : "";
+        }).catch(function () {
+            return "";
+        })
+    ]).then(function (results) {
+        const mtlMap = parseMTL(results[1]);
+        const parsed1 = parseOBJ(results[0], mtlMap);
+        const parsed2 = parseOBJ(results[0], mtlMap);
+        viewers.cube1.setModelObject(parsed1);
+        viewers.cube2.setModelObject(parsed2);
+    }).catch(function () {
+        if (status1) status1.textContent = "Place Cube 1.obj & Cube 1.mtl in models/ via a local/live server";
+        if (status2) status2.textContent = "Place Cube 1.obj & Cube 1.mtl in models/ via a local/live server";
+    });
+
+    let activeCube = "cube1";
     let wireframeOn = false;
 
     const cubeButtons = document.querySelectorAll("[data-cube]");
@@ -180,8 +354,8 @@
         wireBtn.addEventListener("click", function () {
             wireframeOn = !wireframeOn;
             wireBtn.classList.toggle("is-active", wireframeOn);
-            viewers.emitter.setWireframe(wireframeOn);
-            viewers.receiver.setWireframe(wireframeOn);
+            viewers.cube1.setWireframe(wireframeOn);
+            viewers.cube2.setWireframe(wireframeOn);
         });
     }
 
