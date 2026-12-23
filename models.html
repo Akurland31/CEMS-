@@ -5,14 +5,14 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>3D Models &amp; Prototype - ACED | Beam Box</title>
     <link rel="stylesheet" href="css/style.css?v=3">
-    <link rel="stylesheet" href="css/models.css?v=3">
+    <link rel="stylesheet" href="css/models.css?v=4">
 </head>
 <body>
     <div id="navbar-placeholder"></div>
 
     <header class="page-header">
         <h1>3D Models &amp; Prototype</h1>
-        <p>Interactive WaveFront OBJ/MTL 3D cubes and cardboard prototype gallery</p>
+        <p>Interactive Cube 1 &amp; Cube 2 OBJ/MTL viewers and cardboard prototype gallery</p>
     </header>
 
     <main>
@@ -30,22 +30,22 @@
 
             <div class="dual-viewer-grid">
                 <div class="cube-stage-card is-selected" data-stage="cube1">
-                    <div class="cube-stage-label">Cube 1 &bull; OBJ / MTL Mesh</div>
+                    <div class="cube-stage-label">Cube 1 &bull; OBJ / MTL</div>
                     <div id="viewer-cube1" class="three-canvas-wrap" aria-label="Interactive Cube 1 3D Viewer"></div>
-                    <div id="status-cube1" class="viewer-status">Loading models/Cube 1.obj...</div>
+                    <div id="status-cube1" class="viewer-status">Loading Cube 1.obj + Cube 1.mtl...</div>
                     <span class="drag-hint">Drag to rotate &bull; Scroll to zoom</span>
                 </div>
 
                 <div class="cube-stage-card" data-stage="cube2">
-                    <div class="cube-stage-label">Cube 2 &bull; OBJ / MTL Mesh</div>
+                    <div class="cube-stage-label">Cube 2 &bull; OBJ / MTL</div>
                     <div id="viewer-cube2" class="three-canvas-wrap" aria-label="Interactive Cube 2 3D Viewer"></div>
-                    <div id="status-cube2" class="viewer-status">Loading models/Cube 1.obj...</div>
+                    <div id="status-cube2" class="viewer-status">Loading Cube 2.obj + Cube 2.mtl...</div>
                     <span class="drag-hint">Drag to rotate &bull; Scroll to zoom</span>
                 </div>
             </div>
         </section>
 
-        <!-- Cardboard Prototype Gallery Section -->
+        <!-- Cardboard Prototype Gallery Section (Exact Order) -->
         <section id="cardboard-gallery" class="content-card models-section">
             <h2>Cardboard Prototype Gallery</h2>
             <div class="prototype-gallery">
@@ -91,8 +91,245 @@
         <p>&copy; 2026 ACED | CEMS Team R Beam Box EDD Project</p>
     </footer>
 
-    <script src="https://unpkg.com/three@0.160.0/build/three.min.js"></script>
     <script src="js/script.js?v=3"></script>
-    <script src="js/models-viewer.js?v=2"></script>
+    <script type="importmap">
+    {
+        "imports": {
+            "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+            "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+        }
+    }
+    </script>
+    <script type="module">
+        import * as THREE from "three";
+        import { MTLLoader } from "three/addons/loaders/MTLLoader.js";
+        import { OBJLoader } from "three/addons/loaders/OBJLoader.js";
+
+        const MODEL_DIRS = ["images/Models/", "models/"];
+
+        function buildViewer(containerEl, statusEl, initialRotY) {
+            const scene = new THREE.Scene();
+            const width = containerEl.clientWidth || 400;
+            const height = containerEl.clientHeight || 340;
+
+            const camera = new THREE.PerspectiveCamera(45, width / height, 0.05, 100);
+            camera.position.set(0, 1.4, 4.2);
+
+            const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+            renderer.setSize(width, height);
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+            containerEl.innerHTML = "";
+            containerEl.appendChild(renderer.domElement);
+
+            scene.add(new THREE.AmbientLight(0xffffff, 0.9));
+
+            const keyLight = new THREE.DirectionalLight(0xffffff, 1.5);
+            keyLight.position.set(4, 6, 5);
+            scene.add(keyLight);
+
+            const fillLight = new THREE.DirectionalLight(0xd4d4d8, 0.85);
+            fillLight.position.set(-4, -3, -4);
+            scene.add(fillLight);
+
+            const pivot = new THREE.Group();
+            pivot.rotation.set(0.35, initialRotY, 0);
+            scene.add(pivot);
+
+            const materials = [];
+            let isDragging = false;
+            let prevX = 0;
+            let prevY = 0;
+            let autoRotate = true;
+
+            function attachModel(rawObject, labelText) {
+                while (pivot.children.length > 0) {
+                    pivot.remove(pivot.children[0]);
+                }
+                materials.length = 0;
+
+                rawObject.traverse(function (child) {
+                    if (child.isMesh) {
+                        child.geometry.computeVertexNormals();
+                        if (child.material) {
+                            const list = Array.isArray(child.material) ? child.material : [child.material];
+                            list.forEach(function (m) {
+                                m.side = THREE.DoubleSide;
+                                materials.push(m);
+                            });
+                        }
+                    }
+                });
+
+                const box = new THREE.Box3().setFromObject(rawObject);
+                const size = new THREE.Vector3();
+                const center = new THREE.Vector3();
+                box.getSize(size);
+                box.getCenter(center);
+
+                const maxDim = Math.max(size.x, size.y, size.z) || 1;
+                const scale = 2.2 / maxDim;
+
+                rawObject.scale.setScalar(scale);
+                rawObject.position.set(-center.x * scale, -center.y * scale, -center.z * scale);
+
+                const wrapper = new THREE.Group();
+                wrapper.add(rawObject);
+                pivot.add(wrapper);
+
+                if (statusEl) statusEl.textContent = labelText;
+            }
+
+            renderer.domElement.addEventListener("pointerdown", function (e) {
+                isDragging = true;
+                autoRotate = false;
+                prevX = e.clientX;
+                prevY = e.clientY;
+                renderer.domElement.setPointerCapture(e.pointerId);
+            });
+
+            renderer.domElement.addEventListener("pointermove", function (e) {
+                if (!isDragging) return;
+                pivot.rotation.y += (e.clientX - prevX) * 0.012;
+                pivot.rotation.x += (e.clientY - prevY) * 0.012;
+                prevX = e.clientX;
+                prevY = e.clientY;
+            });
+
+            renderer.domElement.addEventListener("pointerup", function () {
+                isDragging = false;
+            });
+
+            renderer.domElement.addEventListener("wheel", function (e) {
+                e.preventDefault();
+                camera.position.z = Math.min(9, Math.max(2.0, camera.position.z + e.deltaY * 0.003));
+            }, { passive: false });
+
+            window.addEventListener("resize", function () {
+                const w = containerEl.clientWidth || 400;
+                const h = containerEl.clientHeight || 340;
+                camera.aspect = w / h;
+                camera.updateProjectionMatrix();
+                renderer.setSize(w, h);
+            });
+
+            function animate() {
+                requestAnimationFrame(animate);
+                if (autoRotate && !isDragging) {
+                    pivot.rotation.y += 0.006;
+                }
+                renderer.render(scene, camera);
+            }
+            animate();
+
+            return {
+                attachModel,
+                setWireframe(enabled) {
+                    materials.forEach(function (m) {
+                        m.wireframe = enabled;
+                    });
+                },
+                resetView() {
+                    pivot.rotation.set(0.35, initialRotY, 0);
+                    camera.position.set(0, 1.4, 4.2);
+                    autoRotate = true;
+                }
+            };
+        }
+
+        function loadObjWithMtl(baseName, viewer, statusEl, dirIndex = 0) {
+            if (dirIndex >= MODEL_DIRS.length) {
+                if (statusEl) statusEl.textContent = "Could not load " + baseName + ".obj";
+                return;
+            }
+
+            const path = MODEL_DIRS[dirIndex];
+            const encodedObj = encodeURIComponent(baseName + ".obj");
+            const encodedMtl = encodeURIComponent(baseName + ".mtl");
+
+            const mtlLoader = new MTLLoader();
+            mtlLoader.setPath(path);
+            mtlLoader.load(
+                encodedMtl,
+                function (mtl) {
+                    mtl.preload();
+                    const objLoader = new OBJLoader();
+                    objLoader.setMaterials(mtl);
+                    objLoader.setPath(path);
+                    objLoader.load(
+                        encodedObj,
+                        function (obj) {
+                            viewer.attachModel(obj, "Loaded " + path + baseName + ".obj + .mtl");
+                        },
+                        undefined,
+                        function () {
+                            loadObjWithMtl(baseName, viewer, statusEl, dirIndex + 1);
+                        }
+                    );
+                },
+                undefined,
+                function () {
+                    const objLoader = new OBJLoader();
+                    objLoader.setPath(path);
+                    objLoader.load(
+                        encodedObj,
+                        function (obj) {
+                            viewer.attachModel(obj, "Loaded " + path + baseName + ".obj");
+                        },
+                        undefined,
+                        function () {
+                            loadObjWithMtl(baseName, viewer, statusEl, dirIndex + 1);
+                        }
+                    );
+                }
+            );
+        }
+
+        const el1 = document.getElementById("viewer-cube1");
+        const el2 = document.getElementById("viewer-cube2");
+        const status1 = document.getElementById("status-cube1");
+        const status2 = document.getElementById("status-cube2");
+
+        if (el1 && el2) {
+            const viewers = {
+                cube1: buildViewer(el1, status1, 0.55),
+                cube2: buildViewer(el2, status2, -0.55)
+            };
+
+            loadObjWithMtl("Cube 1", viewers.cube1, status1);
+            loadObjWithMtl("Cube 2", viewers.cube2, status2);
+
+            let activeCube = "cube1";
+            let wireframeOn = false;
+
+            document.querySelectorAll("[data-cube]").forEach(function (btn) {
+                btn.addEventListener("click", function () {
+                    activeCube = btn.getAttribute("data-cube");
+                    document.querySelectorAll("[data-cube]").forEach(function (b) {
+                        b.classList.toggle("is-active", b === btn);
+                    });
+                    document.querySelectorAll("[data-stage]").forEach(function (card) {
+                        card.classList.toggle("is-selected", card.getAttribute("data-stage") === activeCube);
+                    });
+                });
+            });
+
+            const wireBtn = document.getElementById("toggle-wireframe");
+            if (wireBtn) {
+                wireBtn.addEventListener("click", function () {
+                    wireframeOn = !wireframeOn;
+                    wireBtn.classList.toggle("is-active", wireframeOn);
+                    viewers.cube1.setWireframe(wireframeOn);
+                    viewers.cube2.setWireframe(wireframeOn);
+                });
+            }
+
+            const resetBtn = document.getElementById("reset-view");
+            if (resetBtn) {
+                resetBtn.addEventListener("click", function () {
+                    viewers[activeCube].resetView();
+                });
+            }
+        }
+    </script>
 </body>
 </html>
