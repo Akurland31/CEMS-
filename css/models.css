@@ -1,181 +1,82 @@
 /* =========================================
-   MODELS PAGE STYLES
+   3D MODELS PAGE STYLES
    ========================================= */
 
-.model-section {
-    margin-bottom: 2.5rem;
-    scroll-margin-top: 90px;
-}
-
-.photo-gallery {
+.model-specs {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
     gap: 1.25rem;
-    margin-top: 1.5rem;
+    margin-top: 1.75rem;
 }
 
-.gallery-thumb {
+.spec-box {
     background-color: #18181b;
     border: 1px solid #27272a;
     border-radius: 6px;
-    padding: 0.6rem;
-    color: #f4f4f5;
-    cursor: pointer;
-    text-align: left;
-    font-family: inherit;
-    transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
-}
-
-.gallery-thumb:hover {
-    transform: translateY(-3px);
-    border-color: #dc2626;
-    box-shadow: 0 8px 20px rgba(220, 38, 38, 0.22);
-}
-
-.gallery-thumb img {
-    width: 100%;
-    height: 170px;
-    object-fit: cover;
-    border-radius: 4px;
-    display: block;
-    background-color: #09090b;
-}
-
-.gallery-thumb .caption {
-    display: block;
-    margin-top: 0.55rem;
-    font-size: 0.88rem;
-    font-weight: 600;
-    color: #d4d4d8;
-}
-
-/* Reserved 3D Model Spot (No Gallery) */
-.model-placeholder-box {
-    margin-top: 1.25rem;
-    padding: 3rem 2rem;
-    border: 2px dashed #3f3f46;
-    border-radius: 8px;
-    background-color: #18181b;
+    padding: 1.25rem;
     text-align: center;
 }
 
-.placeholder-title {
-    font-size: 1.2rem;
+.spec-value {
+    display: block;
+    font-size: 1.5rem;
     font-weight: 800;
-    text-transform: uppercase;
-    letter-spacing: 1px;
     color: #ef4444;
-    margin-bottom: 0.5rem;
+    margin-bottom: 0.35rem;
 }
 
-.model-placeholder-box p:last-child {
-    max-width: 620px;
-    margin: 0 auto;
+.spec-label {
+    font-size: 0.85rem;
     color: #a1a1aa;
-    font-size: 0.98rem;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
 }
 
-/* Lightbox Overlay */
-.lightbox[hidden] {
-    display: none;
+.model-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 1.5rem;
+    margin-top: 1.75rem;
 }
 
-.lightbox {
-    position: fixed;
-    inset: 0;
-    z-index: 500;
-    background-color: rgba(0, 0, 0, 0.92);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 2rem;
-}
-
-.lightbox-stage {
-    max-width: 900px;
-    max-height: 85vh;
-    margin: 0;
-    text-align: center;
-}
-
-.lightbox-stage img {
-    max-width: 100%;
-    max-height: 75vh;
+.model-card {
+    background-color: #18181b;
+    border: 1px solid #27272a;
+    border-top: 3px solid #dc2626;
     border-radius: 6px;
-    border: 2px solid #dc2626;
-    box-shadow: 0 12px 35px rgba(0, 0, 0, 0.8);
-    display: block;
-    margin: 0 auto;
+    padding: 1.5rem;
 }
 
-.lightbox-stage figcaption {
-    margin-top: 0.85rem;
-    color: #e4e4e7;
-    font-size: 1rem;
-    font-weight: 600;
-}
-
-.lightbox-close {
-    position: fixed;
-    top: 1.25rem;
-    right: 1.5rem;
-    width: 44px;
-    height: 44px;
-    border-radius: 50%;
-    border: 1px solid #3f3f46;
-    background-color: #18181b;
+.model-card h3 {
     color: #ffffff;
-    font-size: 1.75rem;
-    line-height: 1;
-    cursor: pointer;
-    transition: background-color 0.2s ease, border-color 0.2s ease;
+    font-size: 1.15rem;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    margin-bottom: 0.65rem;
 }
 
-.lightbox-close:hover {
-    background-color: #dc2626;
-    border-color: #ef4444;
+.model-card p {
+    font-size: 0.98rem;
+    color: #d4d4d8;
+    margin-bottom: 1rem;
 }
 
-.lightbox-arrow {
-    position: fixed;
-    top: 50%;
-    transform: translateY(-50%);
-    width: 48px;
-    height: 48px;
-    border-radius: 50%;
-    border: 1px solid #3f3f46;
-    background-color: #18181b;
+.model-link {
+    display: inline-block;
+    color: #ef4444;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.model-link:hover {
     color: #ffffff;
-    font-size: 1.4rem;
-    cursor: pointer;
-    transition: background-color 0.2s ease, border-color 0.2s ease;
 }
 
-.lightbox-arrow:hover {
-    background-color: #dc2626;
-    border-color: #ef4444;
-}
-
-.lightbox-prev {
-    left: 1.25rem;
-}
-
-.lightbox-next {
-    right: 1.25rem;
-}
-
-@media (max-width: 640px) {
-    .lightbox-arrow {
-        top: auto;
-        bottom: 1.5rem;
-        transform: none;
-    }
-
-    .lightbox-prev {
-        left: 25%;
-    }
-
-    .lightbox-next {
-        right: 25%;
-    }
+.model-tag {
+    display: inline-block;
+    font-size: 0.8rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    color: #a1a1aa;
 }

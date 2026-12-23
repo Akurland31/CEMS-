@@ -3,95 +3,68 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Models &amp; Prototypes - ACED | Beam Box</title>
-    <link rel="stylesheet" href="css/style.css?v=4">
-    <link rel="stylesheet" href="css/models.css?v=4">
+    <title>3D Models - ACED | Beam Box</title>
+    <link rel="stylesheet" href="css/style.css?v=3">
+    <link rel="stylesheet" href="css/models.css?v=1">
 </head>
 <body>
     <div id="navbar-placeholder"></div>
 
-    <!-- Page Header -->
     <header class="page-header">
-        <h1>Models &amp; Prototypes</h1>
-        <p>Cardboard prototype photos up top and a reserved space for the 3D model below</p>
+        <h1>3D CAD Models</h1>
+        <p>Sensor wall plate, shade hood geometry, and exported mesh files for Beam Box</p>
     </header>
 
-    <!-- Main Content -->
     <main>
-        <!-- Quick Jump Links -->
-        <div class="section-nav">
-            <a href="#prototype-gallery">Prototype Gallery</a>
-            <a href="#cad-model">3D Model</a>
-        </div>
-
-        <!-- Shared Cardboard Prototype Gallery -->
-        <section id="prototype-gallery" class="content-card model-section">
-            <span class="section-tag">Cardboard Prototype</span>
-            <h2>Cardboard Prototype Photos</h2>
+        <section id="models" class="content-card">
+            <h2>CAD Models &amp; Geometry</h2>
             <p>
-                Click any photo to expand it, then use the left and right arrows to browse in order or click &times; to close.
+                Reference dimensions and exported 3D geometry used for modeling the Beam Box sensor wall, shade hood, and assembly parts.
             </p>
 
-            <div class="photo-gallery" data-gallery="prototypes">
-                <button type="button" class="gallery-thumb" aria-label="Expand overview.png">
-                    <img src="images/Models/overview.png" alt="Prototype overview">
-                    <span class="caption">Overview</span>
-                </button>
-                <button type="button" class="gallery-thumb" aria-label="Expand frontview.png">
-                    <img src="images/Models/frontview.png" alt="Prototype front view">
-                    <span class="caption">Front View</span>
-                </button>
-                <button type="button" class="gallery-thumb" aria-label="Expand sideviewt.png">
-                    <img src="images/Models/sideviewt.png" alt="Transmitter side view">
-                    <span class="caption">Side View (Transmitter)</span>
-                </button>
-                <button type="button" class="gallery-thumb" aria-label="Expand sideviewr.png">
-                    <img src="images/Models/sideviewr.png" alt="Receiver side view">
-                    <span class="caption">Side View (Receiver)</span>
-                </button>
-                <button type="button" class="gallery-thumb" aria-label="Expand topview.png">
-                    <img src="images/Models/topview.png" alt="Prototype top view">
-                    <span class="caption">Top View</span>
-                </button>
-                <button type="button" class="gallery-thumb" aria-label="Expand internalview.png">
-                    <img src="images/Models/internalview.png" alt="Prototype internal view">
-                    <span class="caption">Internal View</span>
-                </button>
-                <button type="button" class="gallery-thumb" aria-label="Expand internalparts.png">
-                    <img src="images/Models/internalparts.png" alt="Prototype internal parts">
-                    <span class="caption">Internal Parts</span>
-                </button>
+            <div class="model-specs">
+                <div class="spec-box">
+                    <span class="spec-value">20&times;10&times;8mm</span>
+                    <span class="spec-label">Sensor Housing Dimensions</span>
+                </div>
+                <div class="spec-box">
+                    <span class="spec-value">5mm / 6mm</span>
+                    <span class="spec-label">Opening / Inner Shade Diameter</span>
+                </div>
+                <div class="spec-box">
+                    <span class="spec-value">10mm</span>
+                    <span class="spec-label">Outer Shade Diameter &amp; Extrusion</span>
+                </div>
+                <div class="spec-box">
+                    <span class="spec-value">OBJ / MTL</span>
+                    <span class="spec-label">Exported Mesh Formats</span>
+                </div>
             </div>
-        </section>
 
-        <!-- 3D Model Placeholder (No Photo Gallery) -->
-        <section id="cad-model" class="content-card model-section">
-            <span class="section-tag">CAD &amp; Enclosure</span>
-            <h2>3D Model</h2>
-            <div class="model-placeholder-box">
-                <p class="placeholder-title">3D Model Coming Soon</p>
-                <p>
-                    Reserved spot for the Beam Box 3D model. No photo gallery is included here—add your 3D model viewer, embed, or CAD link later when ready.
-                </p>
+            <div class="model-grid">
+                <article class="model-card">
+                    <h3>Cube 1 Mesh &amp; Material</h3>
+                    <p>
+                        WaveFront geometry (<code>.obj</code>) and satin steel material (<code>.mtl</code>) featuring grouped components (<code>Body1</code>, <code>Body1:1</code>&ndash;<code>Body1:5</code>, and <code>Body2</code>).
+                    </p>
+                    <a href="models/Cube%201.obj" class="model-link" download>Download Cube 1 (.OBJ) &rarr;</a>
+                </article>
+
+                <article class="model-card">
+                    <h3>Wall Plate &amp; Shade Hood</h3>
+                    <p>
+                        Mounting wall with sensor opening, 6mm inner / 10mm outer shade ring profile, and 10mm forward extrusion.
+                    </p>
+                    <span class="model-tag">CAD Reference Model</span>
+                </article>
             </div>
         </section>
     </main>
 
-    <!-- Lightbox Modal for Expanding Prototype Photos -->
-    <div id="photo-lightbox" class="lightbox" role="dialog" aria-modal="true" aria-label="Expanded prototype photo" hidden>
-        <button type="button" class="lightbox-close" id="lightbox-close" aria-label="Close expanded photo">&times;</button>
-        <button type="button" class="lightbox-arrow lightbox-prev" id="lightbox-prev" aria-label="Previous photo">&#8592;</button>
-        <figure class="lightbox-stage">
-            <img id="lightbox-img" src="" alt="">
-            <figcaption id="lightbox-caption"></figcaption>
-        </figure>
-        <button type="button" class="lightbox-arrow lightbox-next" id="lightbox-next" aria-label="Next photo">&#8594;</button>
-    </div>
-
     <footer>
-        <p>&copy; 2026 ACED | Beam Box EDD Project</p>
+        <p>&copy; 2026 ACED | CEMS Team R Beam Box EDD Project</p>
     </footer>
 
-    <script src="js/script.js?v=4"></script>
+    <script src="js/script.js?v=3"></script>
 </body>
 </html>
