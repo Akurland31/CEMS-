@@ -86,7 +86,15 @@
             </div>
         </section>
     </main>
-
+    <div id="photo-lightbox" class="lightbox" role="dialog" aria-modal="true" aria-label="Expanded prototype photo" hidden>
+    <button type="button" class="lightbox-close" id="lightbox-close" aria-label="Close expanded photo">&times;</button>
+    <button type="button" class="lightbox-arrow lightbox-prev" id="lightbox-prev" aria-label="Previous photo">&#8592;</button>
+    <figure class="lightbox-stage">
+        <img id="lightbox-img" src="" alt="">
+        <figcaption id="lightbox-caption"></figcaption>
+    </figure>
+    <button type="button" class="lightbox-arrow lightbox-next" id="lightbox-next" aria-label="Next photo">&#8594;</button>
+    </div>
     <footer>
         <p>&copy; 2026 ACED | CEMS Team R Beam Box EDD Project</p>
     </footer>

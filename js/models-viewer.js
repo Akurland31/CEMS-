@@ -321,79 +321,153 @@
 
     const el1 = document.getElementById("viewer-cube1");
     const el2 = document.getElementById("viewer-cube2");
-    if (!el1 || !el2) return;
+    if (el1 && el2) {
+        const status1 = document.getElementById("status-cube1");
+        const status2 = document.getElementById("status-cube2");
 
-    const status1 = document.getElementById("status-cube1");
-    const status2 = document.getElementById("status-cube2");
+        const viewers = {
+            cube1: createViewer(el1, status1, 0.55),
+            cube2: createViewer(el2, status2, -0.55)
+        };
 
-    const viewers = {
-        cube1: createViewer(el1, status1, 0.55),
-        cube2: createViewer(el2, status2, -0.55)
-    };
+        fetchModelPair("Cube 1", 0)
+            .then(function (data) {
+                const parsed = parseOBJ(data.objText, parseMTL(data.mtlText));
+                viewers.cube1.setModelObject(parsed, "Loaded " + data.sourcePath + ".obj");
+            })
+            .catch(function () {
+                if (status1) status1.textContent = "Could not load Cube 1.obj";
+            });
 
-    fetchModelPair("Cube 1", 0)
-        .then(function (data) {
-            const parsed = parseOBJ(data.objText, parseMTL(data.mtlText));
-            viewers.cube1.setModelObject(parsed, "Loaded " + data.sourcePath + ".obj");
-        })
-        .catch(function () {
-            if (status1) status1.textContent = "Could not load Cube 1.obj";
-        });
+        fetchModelPair("Cube 2", 0)
+            .catch(function () {
+                return fetchModelPair("Cube 1", 0);
+            })
+            .then(function (data) {
+                const parsed = parseOBJ(data.objText, parseMTL(data.mtlText));
+                viewers.cube2.setModelObject(parsed, "Loaded " + data.sourcePath + ".obj");
+            })
+            .catch(function () {
+                if (status2) status2.textContent = "Could not load Cube 2.obj";
+            });
 
-    fetchModelPair("Cube 2", 0)
-        .catch(function () {
-            return fetchModelPair("Cube 1", 0);
-        })
-        .then(function (data) {
-            const parsed = parseOBJ(data.objText, parseMTL(data.mtlText));
-            viewers.cube2.setModelObject(parsed, "Loaded " + data.sourcePath + ".obj");
-        })
-        .catch(function () {
-            if (status2) status2.textContent = "Could not load Cube 2.obj";
-        });
+        let activeCube = "cube1";
+        let wireframeOn = false;
 
-    let activeCube = "cube1";
-    let wireframeOn = false;
+        const cubeButtons = document.querySelectorAll("[data-cube]");
+        const stageCards = document.querySelectorAll("[data-stage]");
 
-    const cubeButtons = document.querySelectorAll("[data-cube]");
-    const stageCards = document.querySelectorAll("[data-stage]");
+        function selectCube(name) {
+            activeCube = name;
+            cubeButtons.forEach(function (btn) {
+                btn.classList.toggle("is-active", btn.getAttribute("data-cube") === name);
+            });
+            stageCards.forEach(function (card) {
+                card.classList.toggle("is-selected", card.getAttribute("data-stage") === name);
+            });
+        }
 
-    function selectCube(name) {
-        activeCube = name;
         cubeButtons.forEach(function (btn) {
-            btn.classList.toggle("is-active", btn.getAttribute("data-cube") === name);
+            btn.addEventListener("click", function () {
+                selectCube(btn.getAttribute("data-cube"));
+            });
         });
+
         stageCards.forEach(function (card) {
-            card.classList.toggle("is-selected", card.getAttribute("data-stage") === name);
+            card.addEventListener("click", function () {
+                selectCube(card.getAttribute("data-stage"));
+            });
         });
+
+        const wireBtn = document.getElementById("toggle-wireframe");
+        if (wireBtn) {
+            wireBtn.addEventListener("click", function () {
+                wireframeOn = !wireframeOn;
+                wireBtn.classList.toggle("is-active", wireframeOn);
+                viewers.cube1.setWireframe(wireframeOn);
+                viewers.cube2.setWireframe(wireframeOn);
+            });
+        }
+
+        const resetBtn = document.getElementById("reset-view");
+        if (resetBtn) {
+            resetBtn.addEventListener("click", function () {
+                viewers[activeCube].resetView();
+            });
+        }
     }
 
-    cubeButtons.forEach(function (btn) {
-        btn.addEventListener("click", function () {
-            selectCube(btn.getAttribute("data-cube"));
-        });
-    });
+    // Interactive Cardboard Prototype Gallery Lightbox
+    const galleryItems = Array.from(document.querySelectorAll("#cardboard-gallery .gallery-item"));
+    const lightbox = document.getElementById("photo-lightbox");
+    const lightboxImg = document.getElementById("lightbox-img");
+    const lightboxCaption = document.getElementById("lightbox-caption");
+    const closeBtn = document.getElementById("lightbox-close");
+    const prevBtn = document.getElementById("lightbox-prev");
+    const nextBtn = document.getElementById("lightbox-next");
 
-    stageCards.forEach(function (card) {
-        card.addEventListener("click", function () {
-            selectCube(card.getAttribute("data-stage"));
-        });
-    });
+    if (galleryItems.length && lightbox && lightboxImg && lightboxCaption) {
+        let currentIndex = 0;
 
-    const wireBtn = document.getElementById("toggle-wireframe");
-    if (wireBtn) {
-        wireBtn.addEventListener("click", function () {
-            wireframeOn = !wireframeOn;
-            wireBtn.classList.toggle("is-active", wireframeOn);
-            viewers.cube1.setWireframe(wireframeOn);
-            viewers.cube2.setWireframe(wireframeOn);
-        });
-    }
+        function renderPhoto(index) {
+            currentIndex = (index + galleryItems.length) % galleryItems.length;
+            const figure = galleryItems[currentIndex];
+            const img = figure.querySelector("img");
+            const caption = figure.querySelector("figcaption");
+            if (!img) return;
 
-    const resetBtn = document.getElementById("reset-view");
-    if (resetBtn) {
-        resetBtn.addEventListener("click", function () {
-            viewers[activeCube].resetView();
+            lightboxImg.src = img.getAttribute("src") || "";
+            lightboxImg.alt = img.getAttribute("alt") || "";
+            const label = caption ? caption.textContent.trim() : "Photo";
+            lightboxCaption.textContent = label + " (" + (currentIndex + 1) + " of " + galleryItems.length + ")";
+        }
+
+        function openLightbox(index) {
+            renderPhoto(index);
+            lightbox.hidden = false;
+            document.body.style.overflow = "hidden";
+        }
+
+        function closeLightbox() {
+            lightbox.hidden = true;
+            document.body.style.overflow = "";
+        }
+
+        galleryItems.forEach(function (item, idx) {
+            item.addEventListener("click", function () {
+                openLightbox(idx);
+            });
+        });
+
+        if (prevBtn) {
+            prevBtn.addEventListener("click", function (e) {
+                e.stopPropagation();
+                renderPhoto(currentIndex - 1);
+            });
+        }
+
+        if (nextBtn) {
+            nextBtn.addEventListener("click", function (e) {
+                e.stopPropagation();
+                renderPhoto(currentIndex + 1);
+            });
+        }
+
+        if (closeBtn) {
+            closeBtn.addEventListener("click", closeLightbox);
+        }
+
+        lightbox.addEventListener("click", function (e) {
+            if (e.target === lightbox) {
+                closeLightbox();
+            }
+        });
+
+        document.addEventListener("keydown", function (e) {
+            if (lightbox.hidden) return;
+            if (e.key === "ArrowLeft") renderPhoto(currentIndex - 1);
+            if (e.key === "ArrowRight") renderPhoto(currentIndex + 1);
+            if (e.key === "Escape") closeLightbox();
         });
     }
 })();
