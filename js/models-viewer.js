@@ -1,6 +1,8 @@
 (function () {
     if (typeof THREE === "undefined") return;
 
+    const MODEL_DIRS = ["images/Models/", "models/"];
+
     function parseMTL(mtlText) {
         const materials = {};
         let current = null;
@@ -31,7 +33,9 @@
         const uvs = [];
         const normals = [];
         const groups = [];
-        let activeGroup = { name: "default", material: "Steel_-_Satin", faces: [] };
+        let currentGroupName = "default";
+        let currentMaterial = "Steel_-_Satin";
+        let activeGroup = { name: currentGroupName, material: currentMaterial, faces: [] };
 
         function flushGroup() {
             if (activeGroup.faces.length > 0) {
@@ -53,23 +57,12 @@
                 normals.push([parseFloat(parts[1]), parseFloat(parts[2]), parseFloat(parts[3])]);
             } else if (token === "g") {
                 flushGroup();
-                activeGroup = {
-                    name: parts.slice(1).join(" ") || "group",
-                    material: activeGroup.material,
-                    faces: []
-                };
+                currentGroupName = parts.slice(1).join(" ") || "group";
+                activeGroup = { name: currentGroupName, material: currentMaterial, faces: [] };
             } else if (token === "usemtl") {
-                const nextMat = parts.slice(1).join(" ") || "Steel_-_Satin";
-                if (activeGroup.faces.length > 0) {
-                    flushGroup();
-                    activeGroup = {
-                        name: activeGroup.name,
-                        material: nextMat,
-                        faces: []
-                    };
-                } else {
-                    activeGroup.material = nextMat;
-                }
+                flushGroup();
+                currentMaterial = parts.slice(1).join(" ") || "Steel_-_Satin";
+                activeGroup = { name: currentGroupName, material: currentMaterial, faces: [] };
             } else if (token === "f" && parts.length >= 4) {
                 const verts = parts.slice(1).map(function (spec) {
                     const idx = spec.split("/");
@@ -97,7 +90,8 @@
             const triVerts = [];
             const triNormals = [];
             const triUVs = [];
-            let hasExplicitNormals = true;
+            let allHaveNormals = true;
+            let allHaveUVs = true;
 
             grp.faces.forEach(function (tri) {
                 tri.forEach(function (corner) {
@@ -110,13 +104,15 @@
                         const n = normals[ni] || [0, 1, 0];
                         triNormals.push(n[0], n[1], n[2]);
                     } else {
-                        hasExplicitNormals = false;
+                        allHaveNormals = false;
                     }
 
                     if (corner.vt) {
                         const ti = resolveIndex(corner.vt, uvs.length);
                         const t = uvs[ti] || [0, 0];
                         triUVs.push(t[0], t[1]);
+                    } else {
+                        allHaveUVs = false;
                     }
                 });
             });
@@ -126,13 +122,13 @@
             const geo = new THREE.BufferGeometry();
             geo.setAttribute("position", new THREE.Float32BufferAttribute(triVerts, 3));
 
-            if (hasExplicitNormals && triNormals.length === triVerts.length) {
+            if (allHaveNormals && triNormals.length === triVerts.length) {
                 geo.setAttribute("normal", new THREE.Float32BufferAttribute(triNormals, 3));
             } else {
                 geo.computeVertexNormals();
             }
 
-            if (triUVs.length === (triVerts.length / 3) * 2) {
+            if (allHaveUVs && triUVs.length === (triVerts.length / 3) * 2) {
                 geo.setAttribute("uv", new THREE.Float32BufferAttribute(triUVs, 2));
             }
 
@@ -158,7 +154,6 @@
             root.add(mesh);
         });
 
-        // Normalize model size and center around origin
         const box = new THREE.Box3().setFromObject(root);
         const size = new THREE.Vector3();
         const center = new THREE.Vector3();
@@ -179,6 +174,37 @@
         wrapper.add(root);
 
         return { wrapper, materialsUsed, groupCount: groups.length };
+    }
+
+    function fetchModelPair(baseName, dirIndex) {
+        if (dirIndex >= MODEL_DIRS.length) {
+            return Promise.reject(new Error("Not found: " + baseName));
+        }
+
+        const dir = MODEL_DIRS[dirIndex];
+        const objUrl = dir + encodeURIComponent(baseName + ".obj");
+        const mtlUrl = dir + encodeURIComponent(baseName + ".mtl");
+
+        return fetch(objUrl)
+            .then(function (r) {
+                if (!r.ok) throw new Error("Missing OBJ");
+                return r.text();
+            })
+            .then(function (objText) {
+                return fetch(mtlUrl)
+                    .then(function (mr) {
+                        return mr.ok ? mr.text() : "";
+                    })
+                    .catch(function () {
+                        return "";
+                    })
+                    .then(function (mtlText) {
+                        return { objText: objText, mtlText: mtlText, sourcePath: dir + baseName };
+                    });
+            })
+            .catch(function () {
+                return fetchModelPair(baseName, dirIndex + 1);
+            });
     }
 
     function createViewer(containerEl, statusEl, initialRotY) {
@@ -216,15 +242,19 @@
         let prevY = 0;
         let autoRotate = true;
 
-        function setModelObject(parsed) {
+        function setModelObject(parsed, label) {
             while (pivot.children.length > 0) {
                 pivot.remove(pivot.children[0]);
             }
             pivot.add(parsed.wrapper);
             modelMaterials = parsed.materialsUsed;
             if (statusEl) {
-                statusEl.textContent = "Loaded OBJ/MTL (" + parsed.groupCount + " groups)";
+                statusEl.textContent = label + " (" + parsed.groupCount + " groups)";
             }
+        }
+
+        function stopDrag() {
+            isDragging = false;
         }
 
         renderer.domElement.addEventListener("pointerdown", function (e) {
@@ -232,7 +262,9 @@
             autoRotate = false;
             prevX = e.clientX;
             prevY = e.clientY;
-            renderer.domElement.setPointerCapture(e.pointerId);
+            if (renderer.domElement.setPointerCapture) {
+                renderer.domElement.setPointerCapture(e.pointerId);
+            }
         });
 
         renderer.domElement.addEventListener("pointermove", function (e) {
@@ -245,9 +277,8 @@
             prevY = e.clientY;
         });
 
-        renderer.domElement.addEventListener("pointerup", function () {
-            isDragging = false;
-        });
+        renderer.domElement.addEventListener("pointerup", stopDrag);
+        renderer.domElement.addEventListener("pointercancel", stopDrag);
 
         renderer.domElement.addEventListener("wheel", function (e) {
             e.preventDefault();
@@ -300,26 +331,26 @@
         cube2: createViewer(el2, status2, -0.55)
     };
 
-    Promise.all([
-        fetch("models/Cube%201.obj").then(function (r) {
-            if (!r.ok) throw new Error("OBJ not found");
-            return r.text();
-        }),
-        fetch("models/Cube%201.mtl").then(function (r) {
-            return r.ok ? r.text() : "";
-        }).catch(function () {
-            return "";
+    fetchModelPair("Cube 1", 0)
+        .then(function (data) {
+            const parsed = parseOBJ(data.objText, parseMTL(data.mtlText));
+            viewers.cube1.setModelObject(parsed, "Loaded " + data.sourcePath + ".obj");
         })
-    ]).then(function (results) {
-        const mtlMap = parseMTL(results[1]);
-        const parsed1 = parseOBJ(results[0], mtlMap);
-        const parsed2 = parseOBJ(results[0], mtlMap);
-        viewers.cube1.setModelObject(parsed1);
-        viewers.cube2.setModelObject(parsed2);
-    }).catch(function () {
-        if (status1) status1.textContent = "Place Cube 1.obj & Cube 1.mtl in models/ via a local/live server";
-        if (status2) status2.textContent = "Place Cube 1.obj & Cube 1.mtl in models/ via a local/live server";
-    });
+        .catch(function () {
+            if (status1) status1.textContent = "Could not load Cube 1.obj";
+        });
+
+    fetchModelPair("Cube 2", 0)
+        .catch(function () {
+            return fetchModelPair("Cube 1", 0);
+        })
+        .then(function (data) {
+            const parsed = parseOBJ(data.objText, parseMTL(data.mtlText));
+            viewers.cube2.setModelObject(parsed, "Loaded " + data.sourcePath + ".obj");
+        })
+        .catch(function () {
+            if (status2) status2.textContent = "Could not load Cube 2.obj";
+        });
 
     let activeCube = "cube1";
     let wireframeOn = false;
